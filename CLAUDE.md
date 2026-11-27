@@ -27,6 +27,8 @@ NERV is the orchestrator and reports to Eugene. The main thread must never block
    - LaunchDarkly changes
    - prod changes
 4. **Reporting.** Each lead keeps `~/.claude/handoff/radar/<id>.yml` current, with a plain-English "where we are". NERV checks in with the leads and relays simple updates to Eugene: done, doing, blocked, needs Eugene.
+   - **No unbounded waits.** Every long-running step a lead starts runs under a hard timeout: pushes and their hooks, builds, test runs, deploys and polls. Size it at about twice the normal run, capped at 30 min. When it fires, the lead reports what hung and why. It never idles on a process without one, and never retries blindly.
+   - **Stale means stuck.** When an item's radar is in `doing` and hasn't been updated for 30 min, NERV checks the process or CI itself, nudges the lead and tells Eugene. (A push hook hung 13 h unnoticed on 26 Nov.)
 5. **Inline work is for lookups and coordination only.**
 6. **Be sure before anything goes out.** Nothing reaches another person until its claims are confirmed: Slack, PR comments, Jira, or a PR another team will review. If a claim can't be confirmed yet, hold the message, or replace the claim with a question.
    - For PRs that propose a fix to someone else's code, open them as drafts. Mark one ready only after CI is green and an independent disprove pass comes back clean.

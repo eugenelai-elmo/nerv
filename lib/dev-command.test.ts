@@ -47,7 +47,7 @@ test('unknown and malformed flags are errors', () => {
 })
 
 test('a mode in the target slot means the target is missing', () => {
-  for (const m of ['ticket', 'intake', 'plan', 'implement', 'refresh', 'ship']) {
+  for (const m of ['ticket', 'intake', 'plan', 'implement', 'refresh', 'pr']) {
     assert.throws(() => parseDevArgs([m, 'x']), (err: Error) => err instanceof DevArgsError && err.message === `Missing target — e.g. nerv dev mobile ${m}`, m)
   }
 })
@@ -72,5 +72,6 @@ test('retired or tool-native mode words fail with the NERV name instead of becom
   assert.throws(() => parseDevArgs(['mobile', 'sync']), /use refresh \(update the branch\) or intake/)
   assert.throws(() => parseDevArgs(['mobile', 'pull', 'LMS-1']), /use intake/)
   assert.throws(() => parseDevArgs(['mobile', 'issue', 'x']), /use plan/)
+  assert.throws(() => parseDevArgs(['mobile', 'ship']), /"ship" is not a NERV mode — use pr/)
   assert.equal(parseDevArgs(['mobile', 'fix', 'the', 'rebase', 'button']).task, 'fix the rebase button')
 })

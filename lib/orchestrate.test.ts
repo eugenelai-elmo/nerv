@@ -34,8 +34,8 @@ before(async () => {
   tmp = await mkdtemp(join(tmpdir(), 'nerv-orch-'))
   await writeFile(join(tmp, 'related-repos.json'), JSON.stringify({ '$note': 'x', 'kernel-repo': {}, 'skills-repo': {} }))
   process.env.FLOWMO_RELATED_REPOS = join(tmp, 'related-repos.json')
-  kernelRepo = await makeRepo('kernel-repo', ['issue', 'implement', 'sync', 'ship'], {})
-  skillsOnlyRepo = await makeRepo('skills-repo', ['ship'], { 'mobile-app': 'Expo app guide', 'git-workflow': 'Branch rules' })
+  kernelRepo = await makeRepo('kernel-repo', ['issue', 'implement', 'sync', 'pr'], {})
+  skillsOnlyRepo = await makeRepo('skills-repo', ['pr'], { 'mobile-app': 'Expo app guide', 'git-workflow': 'Branch rules' })
   bareRepo = await makeRepo('bare-repo', [], {})
   flowmo = (await import('../orchestrators/flowmo.js')).default
   kernel = (await import('../orchestrators/kernel.js')).default
@@ -87,14 +87,20 @@ test('refresh is NERV-owned even when the repo ships its own /sync', async () =>
 })
 
 test('nerv declines every mode it does not own', async () => {
-  for (const m of ['ticket', 'plan', 'implement', 'intake', 'ship'] as const) {
+  for (const m of ['ticket', 'plan', 'implement', 'intake', 'pr'] as const) {
     assert.notEqual(await nerv.supports(m, parseTaskInput('HPI-1'), kernelRepo), true, m)
   }
 })
 
-test('ship maps to the repo kernel command', async () => {
-  const ship = await pick([nerv, flowmo, kernel, direct], 'ship', parseTaskInput(''), skillsOnlyRepo)
-  assert.equal(ship.resolution.kind === 'invoke' && ship.resolution.invocation, '/ship')
+test('pr maps to the repo /pr command', async () => {
+  const pr = await pick([nerv, flowmo, kernel, direct], 'pr', parseTaskInput(''), skillsOnlyRepo)
+  assert.equal(pr.resolution.kind === 'invoke' && pr.resolution.invocation, '/pr')
+})
+
+test('pr never routes to a /ship command', async () => {
+  const shipOnly = await makeRepo('ship-only-repo', ['ship'], {})
+  const r = await pick([nerv, flowmo, kernel, direct], 'pr', parseTaskInput(''), shipOnly)
+  assert.equal(r.orchestrator.name, 'direct')
 })
 
 test('repo without a matching command falls back to its skills as context', async () => {
@@ -138,7 +144,7 @@ test('ticket without a description is declined by sprintmo', async () => {
 })
 
 test('sprintmo declines every mode except ticket', async () => {
-  for (const m of ['intake', 'plan', 'implement', 'refresh', 'ship'] as const) {
+  for (const m of ['intake', 'plan', 'implement', 'refresh', 'pr'] as const) {
     assert.notEqual(await sprintmo.supports(m, parseTaskInput('HPI-1 x'), kernelRepo), true, m)
   }
 })

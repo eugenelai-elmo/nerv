@@ -38,6 +38,7 @@ const RETIRED_MODES: Record<string, string> = {
   pull: 'intake (refresh a ticket from Jira) or refresh (update the branch)',
   sync: 'refresh (update the branch) or intake (refresh a ticket from Jira)',
   issue: 'plan',
+  ship: 'pr',
 }
 
 const VALUE_FLAGS = ['repo', 'via', 'chain'] as const
@@ -91,7 +92,7 @@ async function printDevHelp(usage: string, fixedTarget: string | undefined, chai
   console.log(`  ${usage} ${t}plan <task>             plan only, no code`)
   console.log(`  ${usage} ${t}implement <task>        full run including code`)
   console.log(`  ${usage} ${t}refresh                 bring the branch up to date with its base (rebase)`)
-  console.log(`  ${usage} ${t}ship                    open the PR`)
+  console.log(`  ${usage} ${t}pr                      open the PR`)
   console.log('')
   console.log('Options:')
   console.log('  --repo <path>    a specific worktree of the target')

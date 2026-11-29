@@ -10,7 +10,7 @@ const CANDIDATES: Record<Mode, string[]> = {
   plan: ['issue', 'plan'],
   implement: ['implement'],
   refresh: [],
-  ship: ['ship'],
+  pr: ['pr'],
 }
 
 const SKILL_CONTEXT_MODES: readonly Mode[] = ['plan', 'implement']
